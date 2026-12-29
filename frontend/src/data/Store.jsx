@@ -100,13 +100,28 @@ export function DataProvider({ children }) {
   const [storageError, setStorageError] = useState(false);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      setStorageError(false);
-    } catch {
-      // Usually "quota exceeded" because of large photos.
-      setStorageError(true);
-    }
+    let cancelled = false;
+    const write = () => {
+      if (cancelled) return;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        setStorageError(false);
+      } catch {
+        // Usually "quota exceeded" because of large photos.
+        setStorageError(true);
+      }
+    };
+    const timeout = window.setTimeout(write, 180);
+    const flush = () => {
+      window.clearTimeout(timeout);
+      write();
+    };
+    window.addEventListener("pagehide", flush);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeout);
+      window.removeEventListener("pagehide", flush);
+    };
   }, [state]);
 
   const allProperties = useMemo(

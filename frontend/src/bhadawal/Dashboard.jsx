@@ -199,8 +199,6 @@ function PayForm({ booking, property, payments, payout }) {
     if (first) return document.getElementById(`${formId}-${first}`)?.focus();
 
     setStatus("sending");
-    // Replace with your API call when you add a backend.
-    await new Promise((resolve) => window.setTimeout(resolve, 600));
     addPayment({
       bookingId: booking.id,
       type: effectiveType,

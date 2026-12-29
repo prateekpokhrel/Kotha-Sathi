@@ -1,11 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
@@ -82,15 +75,6 @@ const goldButton = `${buttonBase} bg-[#D4AF37] text-[#0B0B0B] hover:brightness-1
 const fieldLabel = "mb-1.5 block text-xs font-semibold text-[#4A4A4A]";
 const fieldShell =
   "flex items-center gap-3 rounded-xl border border-[#8A8A8A] bg-white px-3 py-2.5 transition-all duration-200 focus-within:border-[#0B0B0B] focus-within:ring-2 focus-within:ring-[#D4AF37]/50";
-
-/**
- * Stand-in for a real API call. Replace the body with your fetch() and let
- * rejections bubble up – the page already renders loading and error states.
- */
-const fetchProperties = (list) =>
-  new Promise((resolve) => {
-    window.setTimeout(() => resolve(list), 700);
-  });
 
 /* -------------------------------------------------------------------------- */
 /*  SMALL SHARED PIECES                                                       */
@@ -1046,28 +1030,8 @@ export default function HomePage({
   const [maxPrice, setMaxPrice] = useState(DEFAULT_MAX_PRICE);
   const [showFilters, setShowFilters] = useState(false);
 
-  const [items, setItems] = useState([]);
-  const [status, setStatus] = useState("loading"); // "loading" | "ready" | "error"
-
-  // --- Data loading ----------------------------------------------------------
-  const loadProperties = useCallback(() => {
-    let cancelled = false;
-    setStatus("loading");
-    fetchProperties(homes)
-      .then((data) => {
-        if (cancelled) return;
-        setItems(data);
-        setStatus("ready");
-      })
-      .catch(() => {
-        if (!cancelled) setStatus("error");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [homes]);
-
-  useEffect(() => loadProperties(), [loadProperties]);
+  const items = homes;
+  const status = "ready";
 
   // --- Filtering (same logic as the original) --------------------------------
   const filteredProperties = useMemo(() => {
@@ -1143,7 +1107,7 @@ export default function HomePage({
         <CategoryNav category={category} onSelect={selectCategory} />
         <Listings
           status={status}
-          onRetry={loadProperties}
+          onRetry={() => {}}
           filteredProperties={filteredProperties}
           search={search}
           setSearch={setSearch}

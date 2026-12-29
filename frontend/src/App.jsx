@@ -1,15 +1,16 @@
-import React, { useCallback, useEffect, useState } from "react";
-import Home from "./pages/Home";
-import PropertyView from "./pages/PropertyView";
-import BhadawalDashboard from "./bhadawal/Dashboard";
-import GharpetiDashboard from "./gharpeti/Dashboard";
-import ListProperty from "./pages/ListProperty";
-import Login from "./auth/Login";
-import Signup from "./auth/Signup";
-import LegalPage from "./pages/Legal";
+import React, { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { DataProvider, useData } from "./data/store";
 import { LanguageProvider } from "./data/i18n";
 import { Logo, panelPath, roleLabel } from "./components/ui";
+
+const Home = lazy(() => import("./pages/Home"));
+const PropertyView = lazy(() => import("./pages/PropertyView"));
+const BhadawalDashboard = lazy(() => import("./bhadawal/Dashboard"));
+const GharpetiDashboard = lazy(() => import("./gharpeti/Dashboard"));
+const ListProperty = lazy(() => import("./pages/ListProperty"));
+const Login = lazy(() => import("./auth/Login"));
+const Signup = lazy(() => import("./auth/Signup"));
+const LegalPage = lazy(() => import("./pages/Legal"));
 
 /*
  * Tiny hash router, so no extra dependency is needed yet.
@@ -79,6 +80,16 @@ function AccessDenied({ user, onLogout }) {
         </button>
       </div>
     </div>
+  );
+}
+
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading page"
+      className="min-h-screen bg-[#0B0B0B]"
+    />
   );
 }
 
@@ -193,7 +204,9 @@ export default function App() {
   return (
     <LanguageProvider>
       <DataProvider>
-        <AppRoutes />
+        <Suspense fallback={<RouteFallback />}>
+          <AppRoutes />
+        </Suspense>
       </DataProvider>
     </LanguageProvider>
   );

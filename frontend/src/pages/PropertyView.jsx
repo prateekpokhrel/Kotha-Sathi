@@ -72,10 +72,7 @@ const normalisePhone = (value) => value.replace(/[\s-]/g, "").replace(/^\+977/, 
  * Stand-in for your real enquiry request. Replace the body with a fetch() and
  * throw an Error with a readable message if it fails.
  */
-const sendEnquiry = () =>
-  new Promise((resolve) => {
-    window.setTimeout(resolve, 900);
-  });
+const sendEnquiry = () => Promise.resolve();
 
 /* -------------------------------------------------------------------------- */
 /*  SHARED PIECES                                                             */

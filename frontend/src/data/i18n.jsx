@@ -2,7 +2,9 @@ import React, {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -190,14 +192,15 @@ const translateNode = (node, language) => {
   const normalized = trimmed.replace(/\s+/g, " ");
 
   if (language === "ne") {
-    if (!originalText.has(node) || !translatedValues.has(normalized))
-      originalText.set(node, current);
     const translated = translations[normalized];
-    if (translated) node.nodeValue = current.replace(trimmed, translated);
+    if (translated) {
+      originalText.set(node, current);
+      node.nodeValue = current.replace(trimmed, translated);
+    }
   } else {
     const original = originalText.get(node);
-    if (original && !translatedValues.has(current.trim())) node.nodeValue = original;
-    else if (original) node.nodeValue = original;
+    if (original && translatedValues.has(current.trim()))
+      node.nodeValue = original;
   }
 };
 
@@ -213,13 +216,15 @@ const translateAttribute = (element, attribute, language) => {
   }
 
   if (language === "ne") {
-    if (!originals.has(attribute) || !translatedValues.has(normalized))
-      originals.set(attribute, current);
     const translated = translations[normalized];
-    if (translated) element.setAttribute(attribute, translated);
+    if (translated) {
+      originals.set(attribute, current);
+      element.setAttribute(attribute, translated);
+    }
   } else {
     const original = originals.get(attribute);
-    if (original) element.setAttribute(attribute, original);
+    if (original && translatedValues.has(normalized))
+      element.setAttribute(attribute, original);
   }
 };
 
@@ -238,6 +243,7 @@ const translateRoot = (root, language) => {
 
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(loadLanguage);
+  const languageRef = useRef(language);
 
   useEffect(() => {
     try {
@@ -245,32 +251,45 @@ export function LanguageProvider({ children }) {
     } catch {
       // The selected language still works for the current session.
     }
+  }, [language]);
+
+  useLayoutEffect(() => {
+    languageRef.current = language;
     document.documentElement.lang = language === "ne" ? "ne-NP" : "en";
     translateRoot(document.body, language);
 
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        if (mutation.type === "characterData") {
-          translateNode(mutation.target, language);
-        } else if (mutation.type === "attributes") {
-          translateAttribute(mutation.target, mutation.attributeName, language);
-        } else {
-          mutation.addedNodes.forEach((node) => {
-            if (node.nodeType === Node.TEXT_NODE) translateNode(node, language);
-            else if (node.nodeType === Node.ELEMENT_NODE)
-              translateRoot(node, language);
-          });
-        }
+    if (language === "ne") {
+      const observer = new MutationObserver((mutations) => {
+        const currentLanguage = languageRef.current;
+        mutations.forEach((mutation) => {
+          if (mutation.type === "characterData") {
+            translateNode(mutation.target, currentLanguage);
+          } else if (mutation.type === "attributes") {
+            translateAttribute(
+              mutation.target,
+              mutation.attributeName,
+              currentLanguage
+            );
+          } else {
+            mutation.addedNodes.forEach((node) => {
+              if (node.nodeType === Node.TEXT_NODE)
+                translateNode(node, currentLanguage);
+              else if (node.nodeType === Node.ELEMENT_NODE)
+                translateRoot(node, currentLanguage);
+            });
+          }
+        });
       });
-    });
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ["aria-label", "placeholder", "title", "alt"],
-    });
-    return () => observer.disconnect();
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ["aria-label", "placeholder", "title", "alt"],
+      });
+      return () => observer.disconnect();
+    }
+    return undefined;
   }, [language]);
 
   const value = useMemo(

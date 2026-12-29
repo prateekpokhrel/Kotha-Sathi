@@ -84,16 +84,10 @@ const normalisePhone = (value) =>
  *   if (res.status === 409) throw new Error("An account with this email already exists.");
  */
 const signupRequest = (account) =>
-  new Promise((resolve) => {
-    window.setTimeout(
-      () =>
-        resolve({
-          email: account.email,
-          role: account.role,
-          password: account.password,
-        }),
-      1000
-    );
+  Promise.resolve({
+    email: account.email,
+    role: account.role,
+    password: account.password,
   });
 
 /** Returns { score: 0-4, label } for the password strength meter. */

@@ -82,10 +82,7 @@ const fieldBad = "border-red-600 focus-within:ring-red-600/20";
  * your API and throw an Error with a readable message when it fails, e.g.
  *   if (!res.ok) throw new Error("Incorrect email or password.");
  */
-const loginRequest = ({ email, role }) =>
-  new Promise((resolve) => {
-    window.setTimeout(() => resolve({ email, role }), 900);
-  });
+const loginRequest = ({ email, role }) => Promise.resolve({ email, role });
 
 /* -------------------------------------------------------------------------- */
 /*  PIECES                                                                    */
